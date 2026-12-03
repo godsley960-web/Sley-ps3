@@ -32,17 +32,15 @@ async function startWhatsApp(phoneNumber) {
   }
 }
 
-startWhatsApp();
-
 app.get("/", (req, res) => {
-  res.json({ status: "online", service: "Sley-ps3" });
+  res.json({ status: "ok", service: "Sley-ps3" });
 });
 
-app.post("/pair", async (req, res) => {
+app.get("/pair", async (req, res) => {
   try {
-    const { phone } = req.body;
+    const phone = req.query.phone;
     if (!phone) {
-      return res.status(400).json({ error: "Numéro de téléphone requis" });
+      return res.status(400).json({ error: "Paramètre 'phone' requis" });
     }
     await startWhatsApp(phone);
     res.json({ pairingCode: lastPairingCode });
@@ -51,10 +49,7 @@ app.post("/pair", async (req, res) => {
   }
 });
 
-app.post("/action", (req, res) => {
-  res.json({ received: true, payload: req.body });
-});
-
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
+  startWhatsApp();
 });
